@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* El tema vive en <html data-theme="light|dark">. Claro por defecto, con interruptor manual. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  /* Neutros con un leve tinte azul (hue 258): página, tarjeta y pozos. */
+  --canvas: oklch(0.978 0.007 258);
+  --surface: oklch(1 0 0);
+  --well: oklch(0.955 0.012 258);
+  --line: oklch(0.905 0.012 258);
+  --ink: oklch(0.21 0.04 262);
+  --muted: oklch(0.47 0.03 262);
+  /* Único color de marca: azul real. */
+  --accent: oklch(0.49 0.21 263);
+  --accent-hover: oklch(0.43 0.2 264);
+  --accent-soft: oklch(0.945 0.035 262);
+  --accent-text: oklch(0.42 0.18 264);
+  --on-accent: oklch(1 0 0);
+  /* Avisos de lectura. */
+  --warn: oklch(0.5 0.13 62);
+  --warn-soft: oklch(0.955 0.05 85);
+  --shadow-card: 0 1px 2px oklch(0.3 0.05 262 / 0.06), 0 14px 32px -14px oklch(0.3 0.08 262 / 0.2);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: oklch(0.17 0.025 262);
+  --surface: oklch(0.225 0.03 262);
+  --well: oklch(0.27 0.032 262);
+  --line: oklch(0.34 0.035 262);
+  --ink: oklch(0.96 0.01 258);
+  --muted: oklch(0.76 0.03 258);
+  --accent: oklch(0.57 0.21 263);
+  --accent-hover: oklch(0.63 0.2 263);
+  --accent-soft: oklch(0.31 0.08 263);
+  --accent-text: oklch(0.82 0.1 262);
+  --warn: oklch(0.85 0.14 85);
+  --warn-soft: oklch(0.3 0.05 80);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 14px 32px -14px oklch(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-figtree);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  caret-color: var(--accent);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Selector de color nativo sin marco para que el muestrario quede limpio. */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+input[type="color"]::-moz-color-swatch {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+/* Flecha de los desplegables propia, sin la marca nativa. */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Único momento animado: la tarjeta del QR se asienta al cargar. Siempre visible. */
+@keyframes settle {
+  from {
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    transform: none;
+  }
+}
+.settle {
+  animation: settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settle {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
