@@ -24,7 +24,8 @@ Los generadores "gratis" más conocidos entregan QR dinámicos que dejan de func
 - Personalización: colores de puntos, esquinas y fondo, paletas, estilo de puntos y esquinas, logo central opcional (fuerza corrección de errores alta).
 - Vista previa en vivo; descarga PNG y SVG a 512, 1024 o 2048 px.
 - 100% cliente: Next.js (App Router), TypeScript, Tailwind, `qr-code-styling`. Sin backend.
-- Interfaz en inglés (cambiada desde español por petición del usuario).
+- Interfaz bilingüe: español para LATAM hispanohablante y España, inglés para Brasil y el resto del mundo. Rutas `/` (inglés) y `/es`; detección por cookie, país (IP) e idioma del navegador; selector EN/ES manual.
+- Hoja de ruta (aún no implementado): versión gratuita más un plan de pago (~3 USD) para logo y estilos avanzados.
 
 ## Brand Commitments
 
@@ -40,7 +41,7 @@ No hay testimonios, cifras de uso, clientes ni logos de terceros. No se deben in
 - Lo permanente se demuestra: mostrar qué se codifica realmente en el QR, sin intermediarios.
 - Gratis sin letra pequeña: nada de cuentas, muros de pago ni funciones bloqueadas.
 - Sin sorpresas al imprimir: legibilidad y resolución visibles antes de descargar.
-- Voz directa y cálida, hablada a quien tiene un negocio, no jerga técnica. La interfaz está en inglés.
+- Voz directa y cálida, hablada a quien tiene un negocio, no jerga técnica. La interfaz está en español o inglés según el visitante.
 
 ## Accessibility & Inclusion
 

@@ -1,0 +1,93 @@
+export const en = {
+  meta: {
+    title: "Free Permanent QR Code Generator | FaztQR",
+    description:
+      "Create free static QR codes for links, text, Wi-Fi and WhatsApp. Permanent, never expiring, with no sign-up and no redirects. Customize colors and logo, and download as PNG or SVG.",
+    keywords: ["QR code generator", "free QR code", "permanent QR code", "static QR code", "Wi-Fi QR code", "WhatsApp QR code"],
+  },
+  header: { free: "Free · No sign-up", faq: "FAQ", language: "Language" },
+  hero: {
+    title: "Make a QR code for your business in seconds",
+    subtitle: "Free and no sign-up. It never expires, even if this site disappears.",
+  },
+  steps: { what: "What is your QR for?", details: "Enter the details", color: "Pick a color", style: "Make it yours" },
+  intents: {
+    url: { title: "Website or menu", hint: "Send people straight to your website, menu or Instagram.", empty: "Type your link to see your code" },
+    wifi: { title: "Home Wi-Fi", hint: "Guests connect to your Wi-Fi without typing the password.", empty: "Enter your network name to see your code" },
+    whatsapp: { title: "WhatsApp", hint: "Customers message your business on WhatsApp with one scan.", empty: "Enter your number to see your code" },
+    text: { title: "Any text", hint: "Show a note or a message when someone scans.", empty: "Type your text to see your code" },
+  },
+  url: { label: "Page address", placeholder: "mybusiness.com/menu", helpBefore: "If you leave out ", helpAfter: ", we add it." },
+  text: { label: "Your text", placeholder: "A note, a message, or any text" },
+  wifi: {
+    ssid: "Network name",
+    ssidHelp: "Exactly as it shows in your phone's Wi-Fi list.",
+    pass: "Password",
+    passHelp: "Guests scan the code and connect, with no password to type.",
+    options: "Network options",
+    security: "Security",
+    wpa: "WPA / WPA2 / WPA3",
+    wep: "WEP",
+    none: "No password",
+    hidden: "Hidden network",
+  },
+  whatsapp: {
+    country: "Country",
+    number: "Number",
+    numberPlaceholder: "555 123 4567",
+    message: "First message (optional)",
+    messagePlaceholder: "Hi, I'd like to place an order",
+    messageHelp: "WhatsApp opens a chat with you and this message is ready to send.",
+  },
+  colors: {
+    group: "Color",
+    names: { black: "Black", blue: "Blue", berry: "Berry", orange: "Orange", inverted: "Inverted" },
+    custom: "Or choose your own",
+    dots: "Dots",
+    corners: "Corners",
+    background: "Background",
+    aria: "{label} color",
+  },
+  shapes: {
+    dotShape: "Dot shape",
+    cornerShape: "Corner shape",
+    dotAria: "Dot style",
+    cornerAria: "Corner style",
+    dots: ["Square", "Rounded", "Dots", "Classy"],
+    corners: ["Square", "Rounded", "Circle"],
+  },
+  logo: { label: "Logo in the center", upload: "Upload your logo", hint: "Optional. PNG, JPG or SVG.", remove: "Remove", alt: "Uploaded logo" },
+  preview: {
+    aria: "Preview and download",
+    qrAria: "QR code preview",
+    sizeAria: "Download size",
+    printsBefore: "Prints at ",
+    inUnit: "in",
+    printsAfter: " at 300 dpi.",
+  },
+  status: {
+    ok: "Scans well: contrast {ratio}:1.",
+    inverted: "Light dots on a dark background: some phones can't read it. Test it before printing.",
+    low: "Low contrast ({ratio}:1). Darken the dots or lighten the background.",
+  },
+  download: { png: "Download PNG", svg: "Download SVG (best for printing)", busy: "Generating", done: "Done" },
+  badge: "Static QR: never expires, works offline",
+  footer: "Everything is generated in your browser. Your data never leaves your device.",
+  faq: {
+    title: "Frequently asked questions",
+    items: [
+      { q: "Do the codes expire?", a: "No. The content is stored inside the code itself, with no servers or redirects in between. It keeps working as long as the destination it points to exists, even if this site disappears." },
+      { q: "Do they work offline?", a: "The code can be scanned without a connection. If it contains a link, opening the page still needs internet. Text and Wi-Fi network details can be read without it." },
+      { q: "How is this different from a dynamic QR code?", a: "A dynamic QR points to a short link you can change later, but it stops working when you stop paying. A static one can't be edited, and in exchange it is free and permanent." },
+      { q: "Which format should I download for printing?", a: "SVG for print shops and large signs, because it scales without losing sharpness. PNG at 1024 px or more for documents and screens." },
+      { q: "Can I put my logo in the center?", a: "Yes. When you upload it we switch on high error correction so the code stays scannable. Always test with your phone before printing." },
+    ],
+  },
+  countries: {
+    "54": "Argentina", "591": "Bolivia", "55": "Brazil", "56": "Chile", "57": "Colombia", "506": "Costa Rica", "53": "Cuba",
+    "1809": "Dominican Republic", "593": "Ecuador", "503": "El Salvador", "502": "Guatemala", "504": "Honduras", "52": "Mexico",
+    "505": "Nicaragua", "507": "Panama", "595": "Paraguay", "51": "Peru", "34": "Spain", "1": "United States", "598": "Uruguay", "58": "Venezuela",
+  } as Record<string, string>,
+};
+
+export type Dict = typeof en;

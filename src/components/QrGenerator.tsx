@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type QRCodeStyling from "qr-code-styling";
 import type { CornerSquareType, DotType, Options } from "qr-code-styling";
 import {
@@ -24,22 +24,18 @@ import {
   type WifiSecurity,
 } from "@/utils/qrFormatters";
 import { legibility, printSizeCm } from "@/utils/qrLegibility";
+import { DIAL_BY_COUNTRY, type Lang } from "@/i18n/config";
+import type { Dict } from "@/i18n";
 
 type QrType = "url" | "text" | "wifi" | "whatsapp";
 
 const ICON = { strokeWidth: 1.75 } as const;
 
-const INTENTS: {
-  id: QrType;
-  title: string;
-  hint: string;
-  empty: string;
-  Icon: typeof LinkIcon;
-}[] = [
-  { id: "url", title: "Website or menu", hint: "Send people straight to your website, menu or Instagram.", empty: "Type your link to see your code", Icon: LinkIcon },
-  { id: "wifi", title: "Home Wi-Fi", hint: "Guests connect to your Wi-Fi without typing the password.", empty: "Enter your network name to see your code", Icon: Wifi },
-  { id: "whatsapp", title: "WhatsApp", hint: "Customers message your business on WhatsApp with one scan.", empty: "Enter your number to see your code", Icon: MessageCircle },
-  { id: "text", title: "Any text", hint: "Show a note or a message when someone scans.", empty: "Type your text to see your code", Icon: Type },
+const INTENTS: { id: QrType; Icon: typeof LinkIcon }[] = [
+  { id: "url", Icon: LinkIcon },
+  { id: "wifi", Icon: Wifi },
+  { id: "whatsapp", Icon: MessageCircle },
+  { id: "text", Icon: Type },
 ];
 
 const ROYAL = "#1d4ed8";
@@ -47,11 +43,11 @@ const INK = "#111111";
 
 // Colores de un toque. "Inverted" es el único con fondo oscuro.
 const PALETTES = [
-  { name: "Black", dots: INK, corners: INK, bg: "#ffffff" },
-  { name: "Blue", dots: ROYAL, corners: ROYAL, bg: "#ffffff" },
-  { name: "Berry", dots: "#be185d", corners: "#be185d", bg: "#ffffff" },
-  { name: "Orange", dots: "#c2410c", corners: "#c2410c", bg: "#ffffff" },
-  { name: "Inverted", dots: "#ffffff", corners: "#ffffff", bg: INK },
+  { id: "black" as const, dots: INK, corners: INK, bg: "#ffffff" },
+  { id: "blue" as const, dots: ROYAL, corners: ROYAL, bg: "#ffffff" },
+  { id: "berry" as const, dots: "#be185d", corners: "#be185d", bg: "#ffffff" },
+  { id: "orange" as const, dots: "#c2410c", corners: "#c2410c", bg: "#ffffff" },
+  { id: "inverted" as const, dots: "#ffffff", corners: "#ffffff", bg: INK },
 ];
 
 // Dibujo de cada estilo: cuatro módulos como los que verá el código.
@@ -69,42 +65,29 @@ function CornerGlyph({ shape }: { shape: string }) {
   return <span className={`block h-[17px] w-[17px] border-[3px] border-current ${shape}`} aria-hidden />;
 }
 
-const DOT_TYPES: { value: DotType; label: string; glyph: React.ReactNode }[] = [
-  { value: "square", label: "Square", glyph: <DotGlyph shape="" /> },
-  { value: "rounded", label: "Rounded", glyph: <DotGlyph shape="rounded-[2px]" /> },
-  { value: "dots", label: "Dots", glyph: <DotGlyph shape="rounded-full" /> },
-  { value: "classy-rounded", label: "Classy", glyph: <DotGlyph shape="rounded-tr-[4px] rounded-bl-[4px]" /> },
+const DOT_TYPES: { value: DotType; glyph: React.ReactNode }[] = [
+  { value: "square", glyph: <DotGlyph shape="" /> },
+  { value: "rounded", glyph: <DotGlyph shape="rounded-[2px]" /> },
+  { value: "dots", glyph: <DotGlyph shape="rounded-full" /> },
+  { value: "classy-rounded", glyph: <DotGlyph shape="rounded-tr-[4px] rounded-bl-[4px]" /> },
 ];
 
-const CORNER_TYPES: { value: CornerSquareType; label: string; glyph: React.ReactNode }[] = [
-  { value: "square", label: "Square", glyph: <CornerGlyph shape="" /> },
-  { value: "extra-rounded", label: "Rounded", glyph: <CornerGlyph shape="rounded-[6px]" /> },
-  { value: "dot", label: "Circle", glyph: <CornerGlyph shape="rounded-full" /> },
+const CORNER_TYPES: { value: CornerSquareType; glyph: React.ReactNode }[] = [
+  { value: "square", glyph: <CornerGlyph shape="" /> },
+  { value: "extra-rounded", glyph: <CornerGlyph shape="rounded-[6px]" /> },
+  { value: "dot", glyph: <CornerGlyph shape="rounded-full" /> },
 ];
 
-const COUNTRIES = [
-  { code: "54", label: "Argentina (+54)" },
-  { code: "591", label: "Bolivia (+591)" },
-  { code: "55", label: "Brazil (+55)" },
-  { code: "56", label: "Chile (+56)" },
-  { code: "57", label: "Colombia (+57)" },
-  { code: "506", label: "Costa Rica (+506)" },
-  { code: "53", label: "Cuba (+53)" },
-  { code: "1809", label: "Dominican Republic (+1809)" },
-  { code: "593", label: "Ecuador (+593)" },
-  { code: "503", label: "El Salvador (+503)" },
-  { code: "502", label: "Guatemala (+502)" },
-  { code: "504", label: "Honduras (+504)" },
-  { code: "52", label: "Mexico (+52)" },
-  { code: "505", label: "Nicaragua (+505)" },
-  { code: "507", label: "Panama (+507)" },
-  { code: "595", label: "Paraguay (+595)" },
-  { code: "51", label: "Peru (+51)" },
-  { code: "34", label: "Spain (+34)" },
-  { code: "1", label: "United States (+1)" },
-  { code: "598", label: "Uruguay (+598)" },
-  { code: "58", label: "Venezuela (+58)" },
-];
+const COUNTRY_CODES = ["54", "591", "55", "56", "57", "506", "53", "1809", "593", "503", "34", "1", "502", "504", "52", "505", "507", "595", "51", "598", "58"];
+
+// El país detectado por el servidor viaja en una cookie; se lee sin provocar diferencias de hidratación.
+const noopSubscribe = () => () => {};
+function readDetectedDial(): string | null {
+  const m = document.cookie.match(/(?:^|;\s*)ctry=([A-Z]{2})/);
+  return (m && DIAL_BY_COUNTRY[m[1]]) || null;
+}
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 // La vista previa se dibuja al doble de su tamaño visible para que se vea nítida.
 const PREVIEW_SIZE = 560;
@@ -232,7 +215,7 @@ function Step({ n, title }: { n: number; title: string }) {
   );
 }
 
-export default function QrGenerator() {
+export default function QrGenerator({ lang, dict: d }: { lang: Lang; dict: Dict }) {
   // Contenido
   const [type, setType] = useState<QrType>("url");
   const [url, setUrl] = useState("");
@@ -241,7 +224,9 @@ export default function QrGenerator() {
   const [wifiPass, setWifiPass] = useState("");
   const [security, setSecurity] = useState<WifiSecurity>("WPA");
   const [hidden, setHidden] = useState(false);
-  const [country, setCountry] = useState("57");
+  const [countryChoice, setCountryChoice] = useState<string | null>(null);
+  const detectedDial = useSyncExternalStore(noopSubscribe, readDetectedDial, () => null);
+  const country = countryChoice ?? detectedDial ?? (lang === "es" ? "52" : "1");
   const [phone, setPhone] = useState("");
   const [waMessage, setWaMessage] = useState("");
 
@@ -280,15 +265,22 @@ export default function QrGenerator() {
   );
 
   const hasValue = value.length > 0;
-  const intent = INTENTS.find((i) => i.id === type) ?? INTENTS[0];
+  const intentText = d.intents[type];
+  const countryOptions = useMemo(
+    () =>
+      COUNTRY_CODES.map((code) => ({ code, label: `${d.countries[code]} (+${code})` })).sort((a, b) =>
+        a.label.localeCompare(b.label, lang),
+      ),
+    [d, lang],
+  );
   const options = useMemo(
     () => buildOptions(hasValue ? value : PLACEHOLDER_DATA, style, PREVIEW_SIZE),
     [hasValue, value, style],
   );
   const read = useMemo(() => legibility(dotsColor, bgColor), [dotsColor, bgColor]);
-  const ratioText = read.ratio.toLocaleString("en", { maximumFractionDigits: 1 });
-  const cm = printSizeCm(size).toLocaleString("en", { maximumFractionDigits: 1 });
-  const inch = (size / 300).toLocaleString("en", { maximumFractionDigits: 1 });
+  const ratioText = read.ratio.toLocaleString(lang, { maximumFractionDigits: 1 });
+  const cm = printSizeCm(size).toLocaleString(lang, { maximumFractionDigits: 1 });
+  const inch = (size / 300).toLocaleString(lang, { maximumFractionDigits: 1 });
 
   // Crea la instancia la primera vez (solo cliente) y después solo la actualiza.
   useEffect(() => {
@@ -360,10 +352,10 @@ export default function QrGenerator() {
     <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
       <div className="mx-auto max-w-2xl pb-8 pt-10 text-center sm:pb-10 sm:pt-14">
         <h1 className="text-[clamp(2.25rem,1.6rem+2.4vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.025em] text-balance">
-          Make a QR code for your business in seconds
+          {d.hero.title}
         </h1>
         <p className="mx-auto mt-4 max-w-[46ch] text-lg leading-relaxed text-muted text-balance">
-          Free and no sign-up. It never expires, even if this site disappears.
+          {d.hero.subtitle}
         </p>
       </div>
 
@@ -371,9 +363,9 @@ export default function QrGenerator() {
         {/* Pasos: qué compartir, datos, color */}
         <div className="rounded-2xl bg-surface p-5 shadow-card sm:p-8">
           <section>
-            <Step n={1} title="What is your QR for?" />
-            <div role="radiogroup" aria-label="What is your QR for" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {INTENTS.map(({ id, title, Icon }) => {
+            <Step n={1} title={d.steps.what} />
+            <div role="radiogroup" aria-label={d.steps.what} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {INTENTS.map(({ id, Icon }) => {
                 const active = type === id;
                 return (
                   <button
@@ -389,43 +381,43 @@ export default function QrGenerator() {
                     }`}
                   >
                     <Icon className="h-6 w-6" {...ICON} aria-hidden />
-                    {title}
+                    {d.intents[id].title}
                   </button>
                 );
               })}
             </div>
-            <p className="mt-3 text-sm text-muted">{intent.hint}</p>
+            <p className="mt-3 text-sm text-muted">{intentText.hint}</p>
           </section>
 
           <section className="mt-9">
-            <Step n={2} title="Enter the details" />
+            <Step n={2} title={d.steps.details} />
 
             {type === "url" && (
               <div>
-                <label htmlFor="url" className={labelCls}>Page address</label>
+                <label htmlFor="url" className={labelCls}>{d.url.label}</label>
                 <input
                   id="url"
                   type="text"
                   inputMode="url"
                   autoComplete="off"
-                  placeholder="mybusiness.com/menu"
+                  placeholder={d.url.placeholder}
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   className={inputCls}
                 />
                 <p className="mt-2 text-sm text-muted">
-                  If you leave out <span className="font-mono text-ink">https://</span>, we add it.
+                  {d.url.helpBefore}<span className="font-mono text-ink">https://</span>{d.url.helpAfter}
                 </p>
               </div>
             )}
 
             {type === "text" && (
               <div>
-                <label htmlFor="text" className={labelCls}>Your text</label>
+                <label htmlFor="text" className={labelCls}>{d.text.label}</label>
                 <textarea
                   id="text"
                   rows={4}
-                  placeholder="A note, a message, or any text"
+                  placeholder={d.text.placeholder}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   className={`${inputCls} resize-y`}
@@ -436,7 +428,7 @@ export default function QrGenerator() {
             {type === "wifi" && (
               <div className="grid gap-5">
                 <div>
-                  <label htmlFor="ssid" className={labelCls}>Network name</label>
+                  <label htmlFor="ssid" className={labelCls}>{d.wifi.ssid}</label>
                   <input
                     id="ssid"
                     type="text"
@@ -445,10 +437,10 @@ export default function QrGenerator() {
                     onChange={(e) => setSsid(e.target.value)}
                     className={inputCls}
                   />
-                  <p className="mt-2 text-sm text-muted">Exactly as it shows in your phone&apos;s Wi-Fi list.</p>
+                  <p className="mt-2 text-sm text-muted">{d.wifi.ssidHelp}</p>
                 </div>
                 <div>
-                  <label htmlFor="wifi-pass" className={labelCls}>Password</label>
+                  <label htmlFor="wifi-pass" className={labelCls}>{d.wifi.pass}</label>
                   <input
                     id="wifi-pass"
                     type="text"
@@ -458,20 +450,20 @@ export default function QrGenerator() {
                     onChange={(e) => setWifiPass(e.target.value)}
                     className={inputCls}
                   />
-                  <p className="mt-2 text-sm text-muted">Guests scan the code and connect, with no password to type.</p>
+                  <p className="mt-2 text-sm text-muted">{d.wifi.passHelp}</p>
                 </div>
                 <details className="group">
                   <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-accent-text">
-                    Network options
+                    {d.wifi.options}
                     <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" {...ICON} aria-hidden />
                   </summary>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="wifi-security" className={labelCls}>Security</label>
+                      <label htmlFor="wifi-security" className={labelCls}>{d.wifi.security}</label>
                       <Select id="wifi-security" value={security} onChange={(v) => setSecurity(v as WifiSecurity)}>
-                        <option value="WPA">WPA / WPA2 / WPA3</option>
-                        <option value="WEP">WEP</option>
-                        <option value="nopass">No password</option>
+                        <option value="WPA">{d.wifi.wpa}</option>
+                        <option value="WEP">{d.wifi.wep}</option>
+                        <option value="nopass">{d.wifi.none}</option>
                       </Select>
                     </div>
                     <label className="flex items-center gap-2.5 text-sm text-ink sm:mt-8">
@@ -481,7 +473,7 @@ export default function QrGenerator() {
                         onChange={(e) => setHidden(e.target.checked)}
                         className="h-4 w-4 rounded border-line accent-[var(--accent)]"
                       />
-                      Hidden network
+                      {d.wifi.hidden}
                     </label>
                   </div>
                 </details>
@@ -491,38 +483,38 @@ export default function QrGenerator() {
             {type === "whatsapp" && (
               <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
                 <div>
-                  <label htmlFor="wa-country" className={labelCls}>Country</label>
-                  <Select id="wa-country" value={country} onChange={setCountry}>
-                    {COUNTRIES.map((c) => (
+                  <label htmlFor="wa-country" className={labelCls}>{d.whatsapp.country}</label>
+                  <Select id="wa-country" value={country} onChange={setCountryChoice}>
+                    {countryOptions.map((c) => (
                       <option key={c.code} value={c.code}>{c.label}</option>
                     ))}
                   </Select>
                 </div>
                 <div>
-                  <label htmlFor="wa-phone" className={labelCls}>Number</label>
+                  <label htmlFor="wa-phone" className={labelCls}>{d.whatsapp.number}</label>
                   <input
                     id="wa-phone"
                     type="tel"
                     inputMode="tel"
                     autoComplete="off"
-                    placeholder="555 123 4567"
+                    placeholder={d.whatsapp.numberPlaceholder}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className={inputCls}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="wa-message" className={labelCls}>First message (optional)</label>
+                  <label htmlFor="wa-message" className={labelCls}>{d.whatsapp.message}</label>
                   <textarea
                     id="wa-message"
                     rows={3}
-                    placeholder="Hi, I'd like to place an order"
+                    placeholder={d.whatsapp.messagePlaceholder}
                     value={waMessage}
                     onChange={(e) => setWaMessage(e.target.value)}
                     className={`${inputCls} resize-y`}
                   />
                   <p className="mt-2 text-sm text-muted">
-                    WhatsApp opens a chat with you and this message is ready to send.
+                    {d.whatsapp.messageHelp}
                   </p>
                 </div>
               </div>
@@ -530,18 +522,18 @@ export default function QrGenerator() {
           </section>
 
           <section className="mt-9">
-            <Step n={3} title="Pick a color" />
-            <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Color">
+            <Step n={3} title={d.steps.color} />
+            <div className="flex flex-wrap items-center gap-3" role="group" aria-label={d.colors.group}>
               {PALETTES.map((p) => {
                 const active = p.dots === dotsColor && p.corners === cornersColor && p.bg === bgColor;
                 return (
                   <button
-                    key={p.name}
+                    key={p.id}
                     type="button"
                     onClick={() => applyPalette(p)}
                     aria-pressed={active}
-                    aria-label={p.name}
-                    title={p.name}
+                    aria-label={d.colors.names[p.id]}
+                    title={d.colors.names[p.id]}
                     className={`grid h-11 w-11 place-items-center rounded-full border border-line transition active:scale-95 ${
                       active ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : "hover:border-muted"
                     }`}
@@ -557,13 +549,13 @@ export default function QrGenerator() {
               })}
             </div>
 
-            <p className="mb-2 mt-6 text-sm font-semibold text-ink">Or choose your own</p>
+            <p className="mb-2 mt-6 text-sm font-semibold text-ink">{d.colors.custom}</p>
             <div className="grid gap-3 sm:grid-cols-3">
               {(
                 [
-                  ["Dots", dotsColor, setDotsColor],
-                  ["Corners", cornersColor, setCornersColor],
-                  ["Background", bgColor, setBgColor],
+                  [d.colors.dots, dotsColor, setDotsColor],
+                  [d.colors.corners, cornersColor, setCornersColor],
+                  [d.colors.background, bgColor, setBgColor],
                 ] as const
               ).map(([label, color, set]) => (
                 <label key={label} className="flex items-center gap-3 rounded-[10px] border border-line bg-surface px-3 py-2">
@@ -571,7 +563,7 @@ export default function QrGenerator() {
                     type="color"
                     value={color}
                     onChange={(e) => set(e.target.value)}
-                    aria-label={`${label} color`}
+                    aria-label={cap(d.colors.aria.replace("{label}", label.toLowerCase()))}
                     className="h-8 w-8 shrink-0"
                   />
                   <span className="min-w-0">
@@ -584,18 +576,18 @@ export default function QrGenerator() {
           </section>
 
           <section className="mt-9">
-            <Step n={4} title="Make it yours" />
+            <Step n={4} title={d.steps.style} />
             <div className="space-y-6">
               <div>
-                <span className={labelCls}>Dot shape</span>
-                <Segmented label="Dot style" options={DOT_TYPES} value={dotsType} onChange={setDotsType} />
+                <span className={labelCls}>{d.shapes.dotShape}</span>
+                <Segmented label={d.shapes.dotAria} options={DOT_TYPES.map((o, i) => ({ ...o, label: d.shapes.dots[i] }))} value={dotsType} onChange={setDotsType} />
               </div>
               <div>
-                <span className={labelCls}>Corner shape</span>
-                <Segmented label="Corner style" options={CORNER_TYPES} value={cornersType} onChange={setCornersType} />
+                <span className={labelCls}>{d.shapes.cornerShape}</span>
+                <Segmented label={d.shapes.cornerAria} options={CORNER_TYPES.map((o, i) => ({ ...o, label: d.shapes.corners[i] }))} value={cornersType} onChange={setCornersType} />
               </div>
               <div>
-                <span className={labelCls}>Logo in the center</span>
+                <span className={labelCls}>{d.logo.label}</span>
                 <input
                   ref={fileRef}
                   id="logo"
@@ -607,7 +599,7 @@ export default function QrGenerator() {
                 {logo ? (
                   <div className="flex items-center gap-3 rounded-xl border border-line p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={logo} alt="Uploaded logo" className="h-11 w-11 rounded-lg border border-line bg-well object-contain p-1" />
+                    <img src={logo} alt={d.logo.alt} className="h-11 w-11 rounded-lg border border-line bg-well object-contain p-1" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{logoName}</span>
                     <button
                       type="button"
@@ -615,7 +607,7 @@ export default function QrGenerator() {
                       className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold text-muted transition hover:bg-well hover:text-ink"
                     >
                       <X className="h-4 w-4" {...ICON} aria-hidden />
-                      Remove
+                      {d.logo.remove}
                     </button>
                   </div>
                 ) : (
@@ -625,8 +617,8 @@ export default function QrGenerator() {
                   >
                     <ImagePlus className="h-5 w-5 shrink-0 text-accent-text" {...ICON} aria-hidden />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-base font-semibold text-ink">Upload your logo</span>
-                      <span className="block text-sm text-muted">Optional. PNG, JPG or SVG.</span>
+                      <span className="block text-base font-semibold text-ink">{d.logo.upload}</span>
+                      <span className="block text-sm text-muted">{d.logo.hint}</span>
                     </span>
                   </label>
                 )}
@@ -636,12 +628,12 @@ export default function QrGenerator() {
         </div>
 
         {/* Vista previa y descarga */}
-        <aside aria-label="Preview and download" className="rounded-2xl bg-well p-5 sm:p-6 lg:sticky lg:top-6">
+        <aside aria-label={d.preview.aria} className="rounded-2xl bg-well p-5 sm:p-6 lg:sticky lg:top-6">
           <div className="settle rounded-2xl bg-surface p-4 shadow-card">
             <div
               ref={containerRef}
               role="img"
-              aria-label="QR code preview"
+              aria-label={d.preview.qrAria}
               className="aspect-square w-full overflow-hidden rounded-lg [&>canvas]:h-full [&>canvas]:w-full"
             />
           </div>
@@ -650,19 +642,19 @@ export default function QrGenerator() {
             title={hasValue ? value : undefined}
             className={`mt-4 truncate text-center ${hasValue ? "font-mono text-xs text-muted" : "text-sm font-medium text-muted"}`}
           >
-            {hasValue ? value : intent.empty}
+            {hasValue ? value : intentText.empty}
           </p>
 
           <div className="mt-5">
             <Segmented
               tone="panel"
-              label="Download size"
+              label={d.preview.sizeAria}
               options={DOWNLOAD_SIZES.map((s) => ({ value: s, label: `${s} px` }))}
               value={size}
               onChange={setSize}
             />
             <p className="tnum mt-2 text-center text-sm text-muted">
-              Prints at <span className="font-semibold text-ink">{cm} × {cm} cm</span> ({inch} in) at 300 dpi.
+              {d.preview.printsBefore}<span className="font-semibold text-ink">{cm} × {cm} cm</span> ({inch} {d.preview.inUnit}){d.preview.printsAfter}
             </p>
           </div>
 
@@ -679,11 +671,9 @@ export default function QrGenerator() {
                 <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" {...ICON} aria-hidden />
               )}
               <span className="tnum">
-                {read.level === "ok" && `Scans well: contrast ${ratioText}:1.`}
-                {read.level === "inverted" &&
-                  "Light dots on a dark background: some phones can't read it. Test it before printing."}
-                {read.level === "low" &&
-                  `Low contrast (${ratioText}:1). Darken the dots or lighten the background.`}
+                {read.level === "ok" && d.status.ok.replace("{ratio}", ratioText)}
+                {read.level === "inverted" && d.status.inverted}
+                {read.level === "low" && d.status.low.replace("{ratio}", ratioText)}
               </span>
             </p>
           )}
@@ -698,7 +688,7 @@ export default function QrGenerator() {
             ) : (
               <Download className="h-5 w-5" {...ICON} aria-hidden />
             )}
-            {busy === "png" ? "Generating" : done === "png" ? "Done" : "Download PNG"}
+            {busy === "png" ? d.download.busy : done === "png" ? d.download.done : d.download.png}
           </button>
           <button
             onClick={() => download("svg")}
@@ -706,12 +696,12 @@ export default function QrGenerator() {
             className="mx-auto mt-3 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-accent-text underline underline-offset-4 transition hover:text-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:text-muted disabled:no-underline disabled:active:scale-100"
           >
             {done === "svg" ? <Check className="h-4 w-4" {...ICON} aria-hidden /> : null}
-            {busy === "svg" ? "Generating" : done === "svg" ? "Done" : "Download SVG (best for printing)"}
+            {busy === "svg" ? d.download.busy : done === "svg" ? d.download.done : d.download.svg}
           </button>
 
           <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm font-medium text-muted">
             <ShieldCheck className="h-4 w-4 shrink-0" {...ICON} aria-hidden />
-            Static QR: never expires, works offline
+            {d.badge}
           </p>
         </aside>
       </div>

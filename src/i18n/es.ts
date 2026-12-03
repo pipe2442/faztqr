@@ -1,0 +1,93 @@
+import type { Dict } from "./en";
+
+export const es: Dict = {
+  meta: {
+    title: "Generador de Códigos QR Gratis y Permanente | FaztQR",
+    description:
+      "Crea códigos QR estáticos gratis para enlaces, texto, Wi-Fi y WhatsApp. Permanentes, sin vencimiento, sin registro y sin redirecciones. Personaliza colores y logo y descarga en PNG o SVG.",
+    keywords: ["generador de códigos QR", "código QR gratis", "QR permanente", "QR estático", "QR de Wi-Fi", "QR de WhatsApp"],
+  },
+  header: { free: "Gratis · Sin registro", faq: "Preguntas", language: "Idioma" },
+  hero: {
+    title: "Crea el código QR de tu negocio en segundos",
+    subtitle: "Gratis y sin registro. Nunca vence, aunque este sitio desaparezca.",
+  },
+  steps: { what: "¿Para qué es tu QR?", details: "Escribe los datos", color: "Elige un color", style: "Hazlo tuyo" },
+  intents: {
+    url: { title: "Sitio web o menú", hint: "Lleva a la gente directo a tu sitio, tu menú o tu Instagram.", empty: "Escribe tu enlace para ver tu código" },
+    wifi: { title: "Wi-Fi de casa", hint: "Tus invitados se conectan al Wi-Fi sin escribir la contraseña.", empty: "Escribe el nombre de tu red para ver tu código" },
+    whatsapp: { title: "WhatsApp", hint: "Tus clientes te escriben por WhatsApp con un solo escaneo.", empty: "Escribe tu número para ver tu código" },
+    text: { title: "Cualquier texto", hint: "Muestra una nota o un mensaje cuando alguien escanea.", empty: "Escribe tu texto para ver tu código" },
+  },
+  url: { label: "Dirección de la página", placeholder: "minegocio.com/menu", helpBefore: "Si no escribes ", helpAfter: ", lo agregamos nosotros." },
+  text: { label: "Tu texto", placeholder: "Una nota, un mensaje o cualquier texto" },
+  wifi: {
+    ssid: "Nombre de la red",
+    ssidHelp: "Tal como aparece en la lista de Wi-Fi de tu teléfono.",
+    pass: "Contraseña",
+    passHelp: "Quien escanee el código se conecta solo, sin escribir la contraseña.",
+    options: "Opciones de red",
+    security: "Seguridad",
+    wpa: "WPA / WPA2 / WPA3",
+    wep: "WEP",
+    none: "Sin contraseña",
+    hidden: "Red oculta",
+  },
+  whatsapp: {
+    country: "País",
+    number: "Número",
+    numberPlaceholder: "300 123 4567",
+    message: "Primer mensaje (opcional)",
+    messagePlaceholder: "Hola, quisiera hacer un pedido",
+    messageHelp: "WhatsApp abre un chat contigo con este mensaje listo para enviar.",
+  },
+  colors: {
+    group: "Color",
+    names: { black: "Negro", blue: "Azul", berry: "Frambuesa", orange: "Naranja", inverted: "Invertido" },
+    custom: "O elige el tuyo",
+    dots: "Puntos",
+    corners: "Esquinas",
+    background: "Fondo",
+    aria: "Color de {label}",
+  },
+  shapes: {
+    dotShape: "Forma de los puntos",
+    cornerShape: "Forma de las esquinas",
+    dotAria: "Estilo de puntos",
+    cornerAria: "Estilo de esquinas",
+    dots: ["Cuadrado", "Redondeado", "Puntos", "Elegante"],
+    corners: ["Cuadrada", "Redondeada", "Círculo"],
+  },
+  logo: { label: "Logo en el centro", upload: "Sube tu logo", hint: "Opcional. PNG, JPG o SVG.", remove: "Quitar", alt: "Logo subido" },
+  preview: {
+    aria: "Vista previa y descarga",
+    qrAria: "Vista previa del código QR",
+    sizeAria: "Tamaño de descarga",
+    printsBefore: "Se imprime a ",
+    inUnit: "pulg",
+    printsAfter: " a 300 dpi.",
+  },
+  status: {
+    ok: "Se lee bien: contraste {ratio}:1.",
+    inverted: "Puntos claros sobre fondo oscuro: algunos teléfonos no lo leen. Pruébalo antes de imprimir.",
+    low: "Contraste bajo ({ratio}:1). Oscurece los puntos o aclara el fondo.",
+  },
+  download: { png: "Descargar PNG", svg: "Descargar SVG (ideal para imprimir)", busy: "Generando", done: "Listo" },
+  badge: "QR estático: nunca vence y funciona sin internet",
+  footer: "Todo se genera en tu navegador. Tus datos nunca salen de tu dispositivo.",
+  faq: {
+    title: "Preguntas frecuentes",
+    items: [
+      { q: "¿Los códigos vencen?", a: "No. El contenido se guarda dentro del propio código, sin servidores ni redirecciones de por medio. Seguirá funcionando mientras exista el destino al que apunta, incluso si este sitio desaparece." },
+      { q: "¿Funcionan sin internet?", a: "El código se puede escanear sin conexión. Si contiene un enlace, abrir la página sí requiere internet. El texto y los datos de una red Wi-Fi se pueden leer sin ella." },
+      { q: "¿En qué se diferencia de un QR dinámico?", a: "Un QR dinámico apunta a un enlace corto que puedes cambiar después, pero deja de funcionar cuando dejas de pagar. Uno estático no se puede editar y, a cambio, es gratis y permanente." },
+      { q: "¿Qué formato descargo para imprimir?", a: "SVG para imprentas y letreros grandes, porque se escala sin perder nitidez. PNG de 1024 px o más para documentos y pantallas." },
+      { q: "¿Puedo poner mi logo en el centro?", a: "Sí. Al subirlo activamos la corrección de errores alta para que el código se siga leyendo. Prueba siempre con tu teléfono antes de imprimir." },
+    ],
+  },
+  countries: {
+    "54": "Argentina", "591": "Bolivia", "55": "Brasil", "56": "Chile", "57": "Colombia", "506": "Costa Rica", "53": "Cuba",
+    "1809": "República Dominicana", "593": "Ecuador", "503": "El Salvador", "502": "Guatemala", "504": "Honduras", "52": "México",
+    "505": "Nicaragua", "507": "Panamá", "595": "Paraguay", "51": "Perú", "34": "España", "1": "Estados Unidos", "598": "Uruguay", "58": "Venezuela",
+  },
+};

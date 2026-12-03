@@ -76,7 +76,7 @@ Una pantalla que se lee de arriba abajo como una receta: título, una tarjeta bl
 - **Azul real (`accent`):** única marca. Tile activo, botón de descargar, enlaces y foco. El QR nace en negro (`#111111`), también cuando aún no hay datos; el azul es la segunda opción de color.
 - **Suelo y tarjetas:** `canvas` es un blanco azulado muy leve; las tarjetas son `surface` blanco. `well` tinta la vista previa y los segmentados.
 - **Aviso (`warn`):** solo para riesgos de lectura (contraste bajo, puntos claros sobre fondo oscuro).
-- **Sin verde.** Ni en la interfaz ni en el QR. Tema oscuro con interruptor manual; claro por defecto.
+- **Sin verde.** Ni en la interfaz ni en el QR. Solo tema claro: no hay modo oscuro ni interruptor.
 
 ## Typography
 
@@ -102,6 +102,10 @@ Controles 10px, tiles y botones 12px, superficies 16px; círculos solo para los 
 - **Make it yours (paso 4):** forma de puntos, forma de esquinas y logo en el centro, siempre visibles.
 - **Vista previa:** el código se ve siempre con el color y la forma elegidos (de ejemplo hasta que haya datos). Debajo: contenido codificado, tamaño (512/1024/2048 px), tamaño impreso y veredicto de lectura.
 - **Descargar:** PNG como botón azul a todo el ancho; SVG como enlace subrayado. Deshabilitados en `line`.
+
+## Idioma
+
+Todo el texto vive en `src/i18n/en.ts` y `es.ts` (misma forma, tipada). El selector EN/ES va en el encabezado como segmentado pequeño. Los textos en español pueden ser ~15% más largos: no fijes anchos a las etiquetas.
 
 ## Do's and Don'ts
 
